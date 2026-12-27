@@ -1,6 +1,7 @@
 #ifndef GAME_TASK_HPP
 #define GAME_TASK_HPP
 
+#include "../game/game.hpp"
 #include "FreeRTOS.h"
 #include "queue.h"
 #include "task.hpp"
@@ -17,6 +18,7 @@ public:
 private:
     void run() override;
 
+    Game game;
     QueueHandle_t inputQueue;
     QueueHandle_t commandQueue;
     QueueHandle_t lightMailbox;

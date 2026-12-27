@@ -1,6 +1,7 @@
 #ifndef INPUT_TASK_HPP
 #define INPUT_TASK_HPP
 
+#include "../drivers/joystick.hpp"
 #include "FreeRTOS.h"
 #include "queue.h"
 #include "task.hpp"
@@ -16,8 +17,10 @@ public:
 private:
     void run() override;
 
+    Joystick joystick;
     QueueHandle_t inputQueue;
     QueueHandle_t lightMailbox;
+    uint32_t inputDrops = 0;
 };
 
 #endif

@@ -943,6 +943,9 @@
     <ClInclude Include="..\..\generated\simulator\include\simulator\video\SoftwareMJPEGDecoder.hpp">
       <Filter>Header Files\generated\simulator\include\simulator\video</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\gui\include\gui\screen1_screen\Projection.hpp">
+      <Filter>Header Files\gui\screen1_screen</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="..\touchgfx.rc">

@@ -27,7 +27,7 @@ public:
 
     virtual ~Screen1Presenter() {}
 
-    virtual void statusChanged(uint32_t tick);
+    virtual void statusChanged(const GameStatus& status);
 
 private:
     Screen1Presenter();

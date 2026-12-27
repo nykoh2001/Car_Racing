@@ -15,7 +15,6 @@
 
 #ifndef SIMULATOR
 #include "app.hpp"
-#include "types.hpp"
 #endif
 
 Model::Model()
@@ -30,7 +29,7 @@ void Model::tick()
     if (modelListener != 0 && appQueues().statusMailbox != 0 &&
         xQueueReceive(appQueues().statusMailbox, &status, 0) == pdTRUE)
     {
-        modelListener->statusChanged(status.tick);
+        modelListener->statusChanged(status);
     }
 #endif
 }

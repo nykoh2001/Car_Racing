@@ -3,10 +3,10 @@
 
 #include <gui_generated/screen1_screen/Screen1ViewBase.hpp>
 #include <gui/screen1_screen/Screen1Presenter.hpp>
-#include <touchgfx/widgets/Box.hpp>
-#include <touchgfx/widgets/TextAreaWithWildcard.hpp>
+#include <touchgfx/Bitmap.hpp>
+#include <touchgfx/widgets/Image.hpp>
 
-/* Step 1 screen: LCD orientation / color check, touch position and GameTask tick. */
+/* The single game screen: sky, scrolling road, flowers, obstacles, car and HUD. */
 class Screen1View : public Screen1ViewBase
 {
 public:
@@ -14,21 +14,31 @@ public:
     virtual ~Screen1View() {}
     virtual void setupScreen();
     virtual void tearDownScreen();
-    virtual void handleClickEvent(const touchgfx::ClickEvent& event);
-    virtual void handleDragEvent(const touchgfx::DragEvent& event);
 
-    void showTick(uint32_t tick);
+    void showStatus(const GameStatus& status);
 
 private:
-    void showTouch(int16_t x, int16_t y);
+    static const int FLOWERS = 18;
+    static const int SCORE_DIGITS = 4;
+    static const int SPEED_DIGITS = 3;
 
-    touchgfx::Box corners[4];
-    touchgfx::Box touchDot;
-    touchgfx::TextAreaWithTwoWildcards touchText;
-    touchgfx::TextAreaWithOneWildcard tickText;
-    touchgfx::Unicode::UnicodeChar xBuffer[8];
-    touchgfx::Unicode::UnicodeChar yBuffer[8];
-    touchgfx::Unicode::UnicodeChar tickBuffer[12];
+    void showGround(uint32_t distance);
+    void showFlowers(uint32_t distance);
+    void showObstacles(const GameStatus& status);
+    void showCar(uint8_t lane);
+    void showNumber(touchgfx::Image* digits, int count, uint32_t value, const touchgfx::BitmapId* bitmaps);
+
+    touchgfx::Image sky;
+    touchgfx::Image ground;
+    touchgfx::Image flowers[FLOWERS];
+    touchgfx::Image obstacles[Layout::MAX_OBSTACLES];
+    touchgfx::Image car;
+    touchgfx::Image scorePanel;
+    touchgfx::Image speedPanel;
+    touchgfx::Image scoreDigits[SCORE_DIGITS];
+    touchgfx::Image speedDigits[SPEED_DIGITS];
+    touchgfx::Image gameOver;
+    int16_t carCenter;
 };
 
 #endif // SCREEN1VIEW_HPP

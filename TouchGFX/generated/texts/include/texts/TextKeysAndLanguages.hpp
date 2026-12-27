@@ -12,8 +12,7 @@ enum LANGUAGES
 
 enum TEXTS
 {
-    T_TOUCHPOS,
-    T_TICKCOUNT,
+    T_GAMEOVER,
     NUMBER_OF_TEXT_KEYS
 };
 

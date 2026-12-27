@@ -14,7 +14,7 @@
 #define MODELLISTENER_HPP
 
 #include <gui/model/Model.hpp>
-#include <stdint.h>
+#include "types.hpp"
 
 /**
  * ModelListener is the interface through which the Model can inform the currently
@@ -37,7 +37,7 @@ public:
     {
     }
 
-    virtual void statusChanged(uint32_t tick)
+    virtual void statusChanged(const GameStatus& status)
     {
     }
 

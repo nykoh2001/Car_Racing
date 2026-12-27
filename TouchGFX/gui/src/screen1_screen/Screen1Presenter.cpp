@@ -17,7 +17,7 @@ void Screen1Presenter::deactivate()
 
 }
 
-void Screen1Presenter::statusChanged(uint32_t tick)
+void Screen1Presenter::statusChanged(const GameStatus& status)
 {
-    view.showTick(tick);
+    view.showStatus(status);
 }

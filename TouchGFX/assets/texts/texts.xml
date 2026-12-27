@@ -5,15 +5,12 @@
   </Languages>
   <Texts>
     <TextGroup Id="AllTexts">
-      <Text Id="TouchPos" TypographyId="Default" Alignment="Center">
-        <Translation Language="GB">X &lt;value&gt; Y &lt;value&gt;</Translation>
-      </Text>
-      <Text Id="TickCount" TypographyId="Default" Alignment="Center">
-        <Translation Language="GB">TICK &lt;value&gt;</Translation>
+      <Text Id="GameOver" TypographyId="Default" Alignment="Center">
+        <Translation Language="GB">GAME OVER</Translation>
       </Text>
     </TextGroup>
   </Texts>
   <Typographies>
-    <Typography Id="Default" Font="verdana.ttf" Size="18" Bpp="4" Direction="LTR" WildcardCharacters="-" WildcardCharacterRanges="0-9" />
+    <Typography Id="Default" Font="verdana.ttf" Size="18" Bpp="4" Direction="LTR" />
   </Typographies>
 </TextDatabase>
