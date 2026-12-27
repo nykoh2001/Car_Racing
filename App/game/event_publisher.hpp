@@ -14,8 +14,11 @@ public:
     {
     }
 
-    /* Fills in the sequence number. Never blocks; a full queue drops the event and counts it. */
+    /* Fills in the sequence number. Never blocks; a full queue drops the event and counts it.
+     * GAME_OVER is the exception for the log queue: it is kept and sent again, because
+     * the black box cannot be built without it. */
     void publish(GameEvent event);
+    void flush(); // retries a kept GAME_OVER; called every game tick
 
     uint32_t comboDrops() const
     {
@@ -32,6 +35,8 @@ private:
     uint32_t sequence = 0;
     uint32_t comboDropCount = 0;
     uint32_t logDropCount = 0;
+    GameEvent pendingGameOver = {};
+    bool gameOverPending = false;
 };
 
 #endif

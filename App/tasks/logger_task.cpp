@@ -48,6 +48,7 @@ void LoggerTask::run()
             {
                 const BlackboxData data = recorder.snapshot();
                 xQueueOverwrite(blackboxMailbox, &data);
+                recorder.reset(); // the next game starts empty even if GAME_STARTED is lost
             }
             uartLog("EVT %s tick=%lu seq=%lu\r\n", name(event.type), static_cast<unsigned long>(event.tick),
                     static_cast<unsigned long>(event.sequence));

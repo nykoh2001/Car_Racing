@@ -28,6 +28,7 @@ void GameTask::run()
         }
 
         game.update();
+        publisher.flush();
 
         if (publisher.comboDrops() + publisher.logDrops() != drops)
         {
