@@ -1,8 +1,5 @@
 #include "uart_log.hpp"
 
-#include "FreeRTOS.h"
-#include "semphr.h"
-#include "task.h"
 #include "stm32f4xx_hal.h"
 
 #include <stdarg.h>
@@ -10,11 +7,40 @@
 
 namespace
 {
+constexpr uint32_t CAPACITY = 1024; // about 90 ms of output at 115200
+
 UART_HandleTypeDef huart1;
-StaticSemaphore_t mutexStorage;
-SemaphoreHandle_t mutex = nullptr;
+char buffer[CAPACITY];
+volatile uint32_t head = 0; // next free place, written by the tasks
+volatile uint32_t tail = 0; // next byte to send, written by the interrupt
+uint32_t drops = 0;
 bool ready = false;
+
+void sendPolling(char c)
+{
+    while ((USART1->SR & USART_SR_TXE) == 0)
+    {
+    }
+    USART1->DR = static_cast<uint8_t>(c);
+}
 } // namespace
+
+extern "C" void USART1_IRQHandler(void)
+{
+    if ((USART1->SR & USART_SR_TXE) == 0)
+    {
+        return;
+    }
+    if (head != tail)
+    {
+        USART1->DR = static_cast<uint8_t>(buffer[tail]);
+        tail = (tail + 1) % CAPACITY;
+    }
+    else
+    {
+        USART1->CR1 &= ~USART_CR1_TXEIE; // nothing left
+    }
+}
 
 bool uartLogInit()
 {
@@ -37,8 +63,10 @@ bool uartLogInit()
     huart1.Init.Mode = UART_MODE_TX_RX;
     huart1.Init.HwFlowCtl = UART_HWCONTROL_NONE;
     huart1.Init.OverSampling = UART_OVERSAMPLING_16;
-    mutex = xSemaphoreCreateMutexStatic(&mutexStorage);
-    ready = HAL_UART_Init(&huart1) == HAL_OK && mutex != nullptr;
+    ready = HAL_UART_Init(&huart1) == HAL_OK;
+
+    HAL_NVIC_SetPriority(USART1_IRQn, 6, 0);
+    HAL_NVIC_EnableIRQ(USART1_IRQn);
     return ready;
 }
 
@@ -62,14 +90,44 @@ void uartLog(const char* format, ...)
         length = sizeof(line) - 1;
     }
 
-    const bool running = xTaskGetSchedulerState() == taskSCHEDULER_RUNNING;
-    if (running)
+    /* A short critical section instead of a mutex: copying takes a few microseconds. */
+    const uint32_t mask = __get_PRIMASK();
+    __disable_irq();
+    const uint32_t free = (tail + CAPACITY - head - 1) % CAPACITY;
+    if (static_cast<uint32_t>(length) <= free)
     {
-        xSemaphoreTake(mutex, portMAX_DELAY);
+        for (int i = 0; i < length; ++i)
+        {
+            buffer[head] = line[i];
+            head = (head + 1) % CAPACITY;
+        }
+        USART1->CR1 |= USART_CR1_TXEIE;
     }
-    HAL_UART_Transmit(&huart1, reinterpret_cast<uint8_t*>(line), static_cast<uint16_t>(length), 20);
-    if (running)
+    else
     {
-        xSemaphoreGive(mutex);
+        ++drops;
+    }
+    __set_PRIMASK(mask);
+}
+
+uint32_t uartLogDrops()
+{
+    return drops;
+}
+
+void uartLogPanic(const char* text)
+{
+    if (!ready)
+    {
+        return;
+    }
+    while (tail != head)
+    {
+        sendPolling(buffer[tail]);
+        tail = (tail + 1) % CAPACITY;
+    }
+    while (*text != '\0')
+    {
+        sendPolling(*text++);
     }
 }

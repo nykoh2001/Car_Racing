@@ -24,6 +24,9 @@ extern "C" {
 
 void App_Start(void);
 
+/* Stops the firmware and writes the reason to the UART. Does not return. */
+void App_Panic(const char* reason);
+
 #ifdef __cplusplus
 }
 #endif

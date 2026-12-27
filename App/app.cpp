@@ -8,7 +8,6 @@
 #include "types.hpp"
 #include "util/uart_log.hpp"
 
-#include "main.h"
 
 namespace
 {
@@ -24,11 +23,7 @@ void require(bool ok, const char* what)
 {
     if (!ok)
     {
-        uartLog("FATAL: %s failed\r\n", what);
-        __disable_irq();
-        for (;;)
-        {
-        }
+        App_Panic(what);
     }
 }
 } // namespace
@@ -51,7 +46,7 @@ void App_Start(void)
     queues.lightMailbox = xQueueCreate(1, sizeof(LightState));
     queues.statusMailbox = xQueueCreate(1, sizeof(GameStatus));
     queues.combo = xQueueCreate(16, sizeof(GameEvent));
-    queues.log = xQueueCreate(16, sizeof(GameEvent));
+    queues.log = xQueueCreate(32, sizeof(GameEvent));
     queues.blackboxMailbox = xQueueCreate(1, sizeof(BlackboxData));
     require(queues.input && queues.command && queues.lightMailbox && queues.statusMailbox && queues.combo &&
                 queues.log && queues.blackboxMailbox,
