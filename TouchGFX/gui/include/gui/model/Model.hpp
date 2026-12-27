@@ -61,7 +61,7 @@ protected:
     ModelListener* modelListener;
 
 private:
-    uint32_t commandDrops;
+    uint32_t lastInputStamp; // latency measurement
 };
 
 #endif /* MODEL_HPP */

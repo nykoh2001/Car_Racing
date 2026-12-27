@@ -1,5 +1,6 @@
 #include "input_task.hpp"
 
+#include "../util/diagnostics.hpp"
 #include "../util/uart_log.hpp"
 
 void InputTask::run()
@@ -19,10 +20,11 @@ void InputTask::run()
         InputEvent event;
         if (joystick.poll(event))
         {
+            event.detectedAt = Diag::now();
             if (xQueueSend(inputQueue, &event, 0) != pdTRUE)
             {
-                ++inputDrops;
-                uartLog("input queue drops=%lu\r\n", static_cast<unsigned long>(inputDrops));
+                ++Diag::counters.inputDrops;
+                uartLog("input queue drops=%lu\r\n", static_cast<unsigned long>(Diag::counters.inputDrops));
             }
             uartLog("JOY %s\r\n", event.type == InputEvent::Type::Left ? "left" : "right");
         }

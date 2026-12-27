@@ -1,6 +1,7 @@
 #include "logger_task.hpp"
 
 #include "../types.hpp"
+#include "../util/diagnostics.hpp"
 #include "../util/uart_log.hpp"
 
 namespace
@@ -52,6 +53,10 @@ void LoggerTask::run()
             }
             uartLog("EVT %s tick=%lu seq=%lu\r\n", name(event.type), static_cast<unsigned long>(event.tick),
                     static_cast<unsigned long>(event.sequence));
+            if (event.type == GameEvent::Type::GameOver)
+            {
+                Diag::report();
+            }
         }
     }
 }

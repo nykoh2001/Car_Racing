@@ -1,6 +1,7 @@
 #include "combo_task.hpp"
 
 #include "../game/commands.hpp"
+#include "../util/diagnostics.hpp"
 #include "../util/uart_log.hpp"
 
 void ComboTask::run()
@@ -13,8 +14,9 @@ void ComboTask::run()
             const ICommand* command = &comboCommand;
             if (xQueueSend(commandQueue, &command, 0) != pdTRUE)
             {
-                ++commandDrops;
-                uartLog("command queue drops (Combo)=%lu\r\n", static_cast<unsigned long>(commandDrops));
+                ++Diag::counters.comboCommandDrops;
+                uartLog("command queue drops (Combo)=%lu\r\n",
+                        static_cast<unsigned long>(Diag::counters.comboCommandDrops));
             }
         }
     }

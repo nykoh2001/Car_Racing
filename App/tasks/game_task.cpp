@@ -1,11 +1,13 @@
 #include "game_task.hpp"
 
 #include "../game/commands.hpp"
+#include "../util/diagnostics.hpp"
 #include "../util/uart_log.hpp"
 
 void GameTask::run()
 {
     uint32_t drops = 0;
+    uint32_t inputStamp = 0;
     TickType_t wake = xTaskGetTickCount();
     for (;;)
     {
@@ -15,6 +17,8 @@ void GameTask::run()
         while (xQueueReceive(inputQueue, &input, 0) == pdTRUE)
         {
             game.handleInput(input);
+            Diag::counters.toGame.add(Diag::usSince(input.detectedAt));
+            inputStamp = input.detectedAt;
         }
         const ICommand* command;
         while (xQueueReceive(commandQueue, &command, 0) == pdTRUE)
@@ -29,6 +33,8 @@ void GameTask::run()
 
         game.update();
         publisher.flush();
+        Diag::counters.comboEventDrops = publisher.comboDrops();
+        Diag::counters.logEventDrops = publisher.logDrops();
 
         if (publisher.comboDrops() + publisher.logDrops() != drops)
         {
@@ -37,6 +43,8 @@ void GameTask::run()
                     static_cast<unsigned long>(publisher.logDrops()));
         }
 
-        xQueueOverwrite(statusMailbox, &game.status());
+        GameStatus status = game.status();
+        status.inputStamp = inputStamp;
+        xQueueOverwrite(statusMailbox, &status);
     }
 }

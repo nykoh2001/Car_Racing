@@ -28,6 +28,7 @@ struct InputEvent
         Right
     };
     Type type;
+    uint32_t detectedAt; // cycle counter, for the latency measurement
 };
 
 enum class LightState : uint8_t
@@ -80,6 +81,7 @@ struct GameStatus
     uint16_t missed;
     uint16_t bonusTicks; // double score while above 0
     uint32_t overTick;   // tick of the last crash, matches BlackboxData
+    uint32_t inputStamp; // detectedAt of the newest handled input, 0 before the first
     uint8_t speed;     // road units per tick
     GameState state;
     LightState light;

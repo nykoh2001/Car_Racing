@@ -8,7 +8,7 @@
 
 namespace
 {
-constexpr uint32_t CAPACITY = 1024; // about 90 ms of output at 115200
+constexpr uint32_t CAPACITY = 2048; // holds the whole game over report
 
 UART_HandleTypeDef huart1;
 char buffer[CAPACITY];

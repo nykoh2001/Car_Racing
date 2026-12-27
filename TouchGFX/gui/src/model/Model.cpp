@@ -16,24 +16,25 @@
 #ifndef SIMULATOR
 #include "app.hpp"
 #include "game/commands.hpp"
+#include "util/diagnostics.hpp"
 #include "util/uart_log.hpp"
 
 namespace
 {
-void send(const ICommand& command, uint32_t& drops)
+void send(const ICommand& command)
 {
     const ICommand* pointer = &command;
     if (appQueues().command == 0 || xQueueSend(appQueues().command, &pointer, 0) != pdTRUE)
     {
-        ++drops;
-        uartLog("command queue drops (GUI)=%lu\r\n", static_cast<unsigned long>(drops));
+        ++Diag::counters.guiCommandDrops;
+        uartLog("command queue drops (GUI)=%lu\r\n", static_cast<unsigned long>(Diag::counters.guiCommandDrops));
     }
 }
 } // namespace
 #endif
 
 Model::Model()
-    : modelListener(0), commandDrops(0)
+    : modelListener(0), lastInputStamp(0)
 {
 }
 
@@ -45,6 +46,11 @@ void Model::tick()
         xQueueReceive(appQueues().statusMailbox, &status, 0) == pdTRUE)
     {
         modelListener->statusChanged(status);
+        if (status.inputStamp != lastInputStamp)
+        {
+            lastInputStamp = status.inputStamp;
+            Diag::counters.toGui.add(Diag::usSince(status.inputStamp));
+        }
     }
     BlackboxData blackbox;
     if (modelListener != 0 && appQueues().blackboxMailbox != 0 &&
@@ -58,13 +64,13 @@ void Model::tick()
 void Model::startGame()
 {
 #ifndef SIMULATOR
-    send(startCommand, commandDrops);
+    send(startCommand);
 #endif
 }
 
 void Model::restartGame()
 {
 #ifndef SIMULATOR
-    send(restartCommand, commandDrops);
+    send(restartCommand);
 #endif
 }

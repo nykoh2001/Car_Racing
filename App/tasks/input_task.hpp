@@ -22,7 +22,6 @@ private:
     LightSensor lightSensor;
     QueueHandle_t inputQueue;
     QueueHandle_t lightMailbox;
-    uint32_t inputDrops = 0;
 };
 
 #endif

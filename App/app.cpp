@@ -6,6 +6,7 @@
 #include "tasks/input_task.hpp"
 #include "tasks/logger_task.hpp"
 #include "types.hpp"
+#include "util/diagnostics.hpp"
 #include "util/uart_log.hpp"
 
 
@@ -36,6 +37,7 @@ const AppQueues& appQueues()
 void App_Start(void)
 {
     /* Peripherals first: after the first FreeRTOS call some interrupts stay masked until the scheduler starts. */
+    Diag::init();
     const bool uartOk = uartLogInit();
     const bool adcOk = AdcBus::init();
     uartLog("\r\n=== Car Racing boot (uart=%d adc=%d) ===\r\n", uartOk, adcOk);
