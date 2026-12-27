@@ -28,6 +28,7 @@ public:
     virtual ~Screen1Presenter() {}
 
     virtual void statusChanged(const GameStatus& status);
+    virtual void blackboxChanged(const BlackboxData& data);
 
     void startPressed();
     void restartPressed();

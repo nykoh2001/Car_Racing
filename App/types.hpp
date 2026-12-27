@@ -44,7 +44,10 @@ struct GameEvent
         ItemCollected,
         ItemMissed,
         ComboStarted,
-        GameOver
+        GameOver,
+        LaneLeft,
+        LaneRight,
+        SpeedUp
     };
     Type type;
     uint32_t tick;
@@ -76,6 +79,7 @@ struct GameStatus
     uint16_t collected;  // items of this game, counted separately
     uint16_t missed;
     uint16_t bonusTicks; // double score while above 0
+    uint32_t overTick;   // tick of the last crash, matches BlackboxData
     uint8_t speed;     // road units per tick
     GameState state;
     LightState light;
@@ -84,9 +88,19 @@ struct GameStatus
     Item items[Layout::MAX_ITEMS];
 };
 
+/* The events of the 5 s before a crash, oldest first. */
 struct BlackboxData
 {
+    static const int MAX_ENTRIES = 12;
+    struct Entry
+    {
+        GameEvent::Type type;
+        uint8_t age; // ticks before the crash
+    };
+    uint32_t overTick;
     uint8_t count;
+    uint8_t omitted; // older events in the window that did not fit
+    Entry entries[MAX_ENTRIES];
 };
 
 #endif

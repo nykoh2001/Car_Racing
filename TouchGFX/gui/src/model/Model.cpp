@@ -46,6 +46,12 @@ void Model::tick()
     {
         modelListener->statusChanged(status);
     }
+    BlackboxData blackbox;
+    if (modelListener != 0 && appQueues().blackboxMailbox != 0 &&
+        xQueueReceive(appQueues().blackboxMailbox, &blackbox, 0) == pdTRUE)
+    {
+        modelListener->blackboxChanged(blackbox);
+    }
 #endif
 }
 

@@ -390,6 +390,56 @@
 			<locationURI>PARENT-1-PROJECT_LOC/TouchGFX/generated/images/src/SVGDatabase.cpp</locationURI>
 		</link>
 		<link>
+			<name>Application/User/generated/image_bb_combo.cpp</name>
+			<type>1</type>
+			<locationURI>PARENT-1-PROJECT_LOC/TouchGFX/generated/images/src/image_bb_combo.cpp</locationURI>
+		</link>
+		<link>
+			<name>Application/User/generated/image_bb_crash.cpp</name>
+			<type>1</type>
+			<locationURI>PARENT-1-PROJECT_LOC/TouchGFX/generated/images/src/image_bb_crash.cpp</locationURI>
+		</link>
+		<link>
+			<name>Application/User/generated/image_bb_header.cpp</name>
+			<type>1</type>
+			<locationURI>PARENT-1-PROJECT_LOC/TouchGFX/generated/images/src/image_bb_header.cpp</locationURI>
+		</link>
+		<link>
+			<name>Application/User/generated/image_bb_left.cpp</name>
+			<type>1</type>
+			<locationURI>PARENT-1-PROJECT_LOC/TouchGFX/generated/images/src/image_bb_left.cpp</locationURI>
+		</link>
+		<link>
+			<name>Application/User/generated/image_bb_miss.cpp</name>
+			<type>1</type>
+			<locationURI>PARENT-1-PROJECT_LOC/TouchGFX/generated/images/src/image_bb_miss.cpp</locationURI>
+		</link>
+		<link>
+			<name>Application/User/generated/image_bb_more.cpp</name>
+			<type>1</type>
+			<locationURI>PARENT-1-PROJECT_LOC/TouchGFX/generated/images/src/image_bb_more.cpp</locationURI>
+		</link>
+		<link>
+			<name>Application/User/generated/image_bb_right.cpp</name>
+			<type>1</type>
+			<locationURI>PARENT-1-PROJECT_LOC/TouchGFX/generated/images/src/image_bb_right.cpp</locationURI>
+		</link>
+		<link>
+			<name>Application/User/generated/image_bb_speed.cpp</name>
+			<type>1</type>
+			<locationURI>PARENT-1-PROJECT_LOC/TouchGFX/generated/images/src/image_bb_speed.cpp</locationURI>
+		</link>
+		<link>
+			<name>Application/User/generated/image_bb_star.cpp</name>
+			<type>1</type>
+			<locationURI>PARENT-1-PROJECT_LOC/TouchGFX/generated/images/src/image_bb_star.cpp</locationURI>
+		</link>
+		<link>
+			<name>Application/User/generated/image_bb_start.cpp</name>
+			<type>1</type>
+			<locationURI>PARENT-1-PROJECT_LOC/TouchGFX/generated/images/src/image_bb_start.cpp</locationURI>
+		</link>
+		<link>
 			<name>Application/User/generated/image_bollard_0.cpp</name>
 			<type>1</type>
 			<locationURI>PARENT-1-PROJECT_LOC/TouchGFX/generated/images/src/image_bollard_0.cpp</locationURI>

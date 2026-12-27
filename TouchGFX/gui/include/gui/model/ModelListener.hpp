@@ -37,6 +37,10 @@ public:
     {
     }
 
+    virtual void blackboxChanged(const BlackboxData& data)
+    {
+    }
+
     virtual void statusChanged(const GameStatus& status)
     {
     }

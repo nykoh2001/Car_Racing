@@ -77,10 +77,12 @@ void Game::handleInput(const InputEvent& event)
     if (event.type == InputEvent::Type::Left && current.playerLane > 0)
     {
         --current.playerLane;
+        publish(GameEvent::Type::LaneLeft);
     }
     else if (event.type == InputEvent::Type::Right && current.playerLane < LANE_COUNT - 1)
     {
         ++current.playerLane;
+        publish(GameEvent::Type::LaneRight);
     }
     random(1); // the timing of the player's moves varies the later layouts
 }
@@ -103,6 +105,7 @@ void Game::update()
     {
         ++speed;
         current.speed = static_cast<uint8_t>(speed);
+        publish(GameEvent::Type::SpeedUp);
     }
 
     if (current.bonusTicks > 0)
@@ -114,6 +117,7 @@ void Game::update()
     {
         current.state = GameState::Over;
         current.bonusTicks = 0;
+        current.overTick = current.tick;
         publish(GameEvent::Type::GameOver);
         return;
     }

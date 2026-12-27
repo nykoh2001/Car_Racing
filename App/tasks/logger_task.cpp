@@ -19,12 +19,18 @@ const char* name(GameEvent::Type type)
         return "COMBO_STARTED";
     case GameEvent::Type::GameOver:
         return "GAME_OVER";
+    case GameEvent::Type::LaneLeft:
+        return "LANE_LEFT";
+    case GameEvent::Type::LaneRight:
+        return "LANE_RIGHT";
+    case GameEvent::Type::SpeedUp:
+        return "SPEED_UP";
     }
     return "?";
 }
 } // namespace
 
-/* Prints events. BlackboxRecorder is added in step 6. */
+/* Prints events, records them and hands the last 5 s to the GUI at game over. */
 void LoggerTask::run()
 {
     uartLog("Logger ready\r\n");
@@ -33,6 +39,16 @@ void LoggerTask::run()
         GameEvent event;
         if (xQueueReceive(logQueue, &event, portMAX_DELAY) == pdTRUE)
         {
+            if (event.type == GameEvent::Type::GameStarted)
+            {
+                recorder.reset();
+            }
+            recorder.record(event);
+            if (event.type == GameEvent::Type::GameOver)
+            {
+                const BlackboxData data = recorder.snapshot();
+                xQueueOverwrite(blackboxMailbox, &data);
+            }
             uartLog("EVT %s tick=%lu seq=%lu\r\n", name(event.type), static_cast<unsigned long>(event.tick),
                     static_cast<unsigned long>(event.sequence));
         }

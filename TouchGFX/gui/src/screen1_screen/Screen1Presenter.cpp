@@ -31,3 +31,8 @@ void Screen1Presenter::restartPressed()
 {
     model->restartGame();
 }
+
+void Screen1Presenter::blackboxChanged(const BlackboxData& data)
+{
+    view.setBlackbox(data);
+}

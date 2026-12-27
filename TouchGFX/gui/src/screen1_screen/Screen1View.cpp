@@ -43,6 +43,16 @@ const BitmapId YELLOW_DIGITS[10] = {
     BITMAP_DIGIT_YELLOW_4_ID, BITMAP_DIGIT_YELLOW_5_ID, BITMAP_DIGIT_YELLOW_6_ID, BITMAP_DIGIT_YELLOW_7_ID,
     BITMAP_DIGIT_YELLOW_8_ID, BITMAP_DIGIT_YELLOW_9_ID};
 
+/* One row bitmap per event type, in the order of GameEvent::Type. */
+const BitmapId BOX_ROW[] = {BITMAP_BB_START_ID, BITMAP_BB_STAR_ID,  BITMAP_BB_MISS_ID,
+                            BITMAP_BB_COMBO_ID, BITMAP_BB_CRASH_ID, BITMAP_BB_LEFT_ID,
+                            BITMAP_BB_RIGHT_ID, BITMAP_BB_SPEED_ID};
+
+constexpr int BOX_X = 45;
+constexpr int BOX_Y = 80;
+constexpr int BOX_HEADER_HEIGHT = 16;
+constexpr int BOX_ROW_HEIGHT = 13;
+
 constexpr int CAR_TOP = 237;
 constexpr int CAR_STEP = 22; // pixels per frame while changing lanes
 constexpr int SPEED_TO_KMH = 17;
@@ -79,7 +89,7 @@ void hide(Image& image)
 }
 } // namespace
 
-Screen1View::Screen1View() : buttonCallback(this, &Screen1View::buttonClicked), carCenter(CENTER_X), nightAmount(0)
+Screen1View::Screen1View() : buttonCallback(this, &Screen1View::buttonClicked), carCenter(CENTER_X), nightAmount(0), blackbox(), blackboxVisible(false)
 {
 }
 
@@ -161,8 +171,25 @@ void Screen1View::setupScreen()
     bonusDigit.setVisible(false);
     add(bonusDigit);
 
+    boxHeader.setBitmap(Bitmap(BITMAP_BB_HEADER_ID));
+    boxHeader.setXY(BOX_X, BOX_Y);
+    boxHeader.setVisible(false);
+    add(boxHeader);
+    boxMore.setBitmap(Bitmap(BITMAP_BB_MORE_ID));
+    boxMore.setVisible(false);
+    add(boxMore);
+    for (int i = 0; i < BOX_ROWS; ++i)
+    {
+        boxRows[i].setVisible(false);
+        add(boxRows[i]);
+        boxSeconds[i].setVisible(false);
+        add(boxSeconds[i]);
+        boxTenths[i].setVisible(false);
+        add(boxTenths[i]);
+    }
+
     gameOver.setBitmap(Bitmap(BITMAP_GAMEOVER_ID));
-    gameOver.setXY(36, 120);
+    gameOver.setXY(36, 40);
     gameOver.setVisible(false);
     add(gameOver);
 
@@ -171,7 +198,7 @@ void Screen1View::setupScreen()
     startButton.setAction(buttonCallback);
     add(startButton);
     restartButton.setBitmaps(Bitmap(BITMAP_BUTTON_RESTART_ID), Bitmap(BITMAP_BUTTON_RESTART_PRESSED_ID));
-    restartButton.setXY(50, 170);
+    restartButton.setXY(50, 262);
     restartButton.setAction(buttonCallback);
     restartButton.setVisible(false);
     add(restartButton);
@@ -196,6 +223,7 @@ void Screen1View::showStatus(const GameStatus& status)
     showRoadObjects(status);
     showCar(status.playerLane, status.bonusTicks > 0);
     showCounters(status);
+    showBlackbox(status.state == GameState::Over && blackbox.count > 0 && blackbox.overTick == status.overTick);
     showButton(startButton, status.state == GameState::Ready);
     showButton(restartButton, status.state == GameState::Over);
     showNumber(scoreDigits, SCORE_DIGITS, status.score, WHITE_DIGITS);
@@ -388,6 +416,60 @@ void Screen1View::showCounters(const GameStatus& status)
     {
         hide(bonusDigit);
         hide(bonusPanel);
+    }
+}
+
+void Screen1View::setBlackbox(const BlackboxData& data)
+{
+    blackbox = data; // drawn by the next showStatus()
+}
+
+void Screen1View::showBlackbox(bool show)
+{
+    if (show == blackboxVisible)
+    {
+        return;
+    }
+    blackboxVisible = show;
+    if (!show)
+    {
+        hide(boxHeader);
+        hide(boxMore);
+        for (int i = 0; i < BOX_ROWS; ++i)
+        {
+            hide(boxRows[i]);
+            hide(boxSeconds[i]);
+            hide(boxTenths[i]);
+        }
+        return;
+    }
+
+    boxHeader.setVisible(true);
+    boxHeader.invalidate();
+
+    int y = BOX_Y + BOX_HEADER_HEIGHT;
+    if (blackbox.omitted > 0)
+    {
+        boxMore.setXY(BOX_X, y);
+        boxMore.setVisible(true);
+        boxMore.invalidate();
+        y += BOX_ROW_HEIGHT;
+    }
+    for (int i = 0; i < blackbox.count && i < BOX_ROWS; ++i, y += BOX_ROW_HEIGHT)
+    {
+        const BlackboxData::Entry& entry = blackbox.entries[i];
+        const int tenths = entry.age / 5; // 20 ms ticks
+        Image* const images[3] = {&boxRows[i], &boxSeconds[i], &boxTenths[i]};
+        const BitmapId ids[3] = {BOX_ROW[static_cast<int>(entry.type)], WHITE_DIGITS[(tenths / 10) % 10],
+                                 WHITE_DIGITS[tenths % 10]};
+        const int x[3] = {BOX_X, BOX_X + 14, BOX_X + 30};
+        for (int k = 0; k < 3; ++k)
+        {
+            images[k]->setBitmap(Bitmap(ids[k]));
+            images[k]->setXY(x[k], y + (k == 0 ? 0 : 1));
+            images[k]->setVisible(true);
+            images[k]->invalidate();
+        }
     }
 }
 

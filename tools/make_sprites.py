@@ -204,7 +204,9 @@ FONT = {
     '0': '111101101101111', '1': '010110010010111', '2': '111001111100111', '3': '111001111001111',
     '4': '101101111001001', '5': '111100111001111', '6': '111100111101111', '7': '111001001001001',
     '8': '111101111101111', '9': '111101111001111', 'A': '010101111101101', 'C': '111100100100111',
-    'E': '111100111100111', 'I': '111010010010111', 'X': '101101010101101', 'G': '111100101101111', 'H': '101101111101101', 'K': '101101110101101',
+    'E': '111100111100111', 'B': '110101110101110', 'D': '110101101101110',
+    'F': '111100110100100', 'L': '100100100100111', 'N': '110101101101101', 'P': '111101111100100',
+    'U': '101101101101111', '-': '000000111000000', '.': '000000000000010', 'I': '111010010010111', 'X': '101101010101101', 'G': '111100101101111', 'H': '101101111101101', 'K': '101101110101101',
     'M': '101111111101101', 'O': '111101101101111', 'R': '110101110101101', 'S': '111100111001111',
     'T': '111010010010010', 'V': '101101101101010', '/': '001001010100100', ' ': '000000000000000',
 }
@@ -317,6 +319,20 @@ def build():
         panel = Canvas(width, 18, INK)
         text(panel, 5, 4, label, rgb(color))
         out['hud_' + name] = (panel, True)
+    header = Canvas(150, 16, INK)
+    text(header, 37, 3, 'LAST 5 SEC', rgb('ffd93b'))
+    out['bb_header'] = (header, True)
+    more = Canvas(150, 13, INK)
+    text(more, 63, 1, '...', WHITE)
+    out['bb_more'] = (more, True)
+    for name, label, color in (('start', 'START', 'ffffff'), ('star', 'STAR', 'ffd21f'), ('miss', 'MISS', 'ff6a63'),
+                               ('combo', 'COMBO', 'ffd21f'), ('crash', 'CRASH', 'ff6a63'), ('left', 'LEFT', '82caf3'),
+                               ('right', 'RIGHT', '82caf3'), ('speed', 'SPEED UP', 'c58bff')):
+        row = Canvas(150, 13, INK)
+        text(row, 6, 1, '-', WHITE)              # a minus sign, then room for two digits
+        text(row, 22, 1, '.', WHITE)             # around the decimal point
+        text(row, 56, 1, label, rgb(color))
+        out['bb_' + name] = (row, True)
     for label, width in (('START', 120), ('RESTART', 140)):
         out['button_%s' % label.lower()] = (button(label, width, False), True)
         out['button_%s_pressed' % label.lower()] = (button(label, width, True), True)
