@@ -650,6 +650,36 @@
 			<locationURI>PARENT-1-PROJECT_LOC/TouchGFX/generated/images/src/image_ground_5.cpp</locationURI>
 		</link>
 		<link>
+			<name>Application/User/generated/image_ground_night_0.cpp</name>
+			<type>1</type>
+			<locationURI>PARENT-1-PROJECT_LOC/TouchGFX/generated/images/src/image_ground_night_0.cpp</locationURI>
+		</link>
+		<link>
+			<name>Application/User/generated/image_ground_night_1.cpp</name>
+			<type>1</type>
+			<locationURI>PARENT-1-PROJECT_LOC/TouchGFX/generated/images/src/image_ground_night_1.cpp</locationURI>
+		</link>
+		<link>
+			<name>Application/User/generated/image_ground_night_2.cpp</name>
+			<type>1</type>
+			<locationURI>PARENT-1-PROJECT_LOC/TouchGFX/generated/images/src/image_ground_night_2.cpp</locationURI>
+		</link>
+		<link>
+			<name>Application/User/generated/image_ground_night_3.cpp</name>
+			<type>1</type>
+			<locationURI>PARENT-1-PROJECT_LOC/TouchGFX/generated/images/src/image_ground_night_3.cpp</locationURI>
+		</link>
+		<link>
+			<name>Application/User/generated/image_ground_night_4.cpp</name>
+			<type>1</type>
+			<locationURI>PARENT-1-PROJECT_LOC/TouchGFX/generated/images/src/image_ground_night_4.cpp</locationURI>
+		</link>
+		<link>
+			<name>Application/User/generated/image_ground_night_5.cpp</name>
+			<type>1</type>
+			<locationURI>PARENT-1-PROJECT_LOC/TouchGFX/generated/images/src/image_ground_night_5.cpp</locationURI>
+		</link>
+		<link>
 			<name>Application/User/generated/image_hud_score.cpp</name>
 			<type>1</type>
 			<locationURI>PARENT-1-PROJECT_LOC/TouchGFX/generated/images/src/image_hud_score.cpp</locationURI>
@@ -743,6 +773,11 @@
 			<name>Application/User/generated/image_sky.cpp</name>
 			<type>1</type>
 			<locationURI>PARENT-1-PROJECT_LOC/TouchGFX/generated/images/src/image_sky.cpp</locationURI>
+		</link>
+		<link>
+			<name>Application/User/generated/image_sky_night.cpp</name>
+			<type>1</type>
+			<locationURI>PARENT-1-PROJECT_LOC/TouchGFX/generated/images/src/image_sky_night.cpp</locationURI>
 		</link>
 		<link>
 			<name>Application/User/generated/LanguageGb.cpp</name>

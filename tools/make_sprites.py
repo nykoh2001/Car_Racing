@@ -247,20 +247,38 @@ def button(label, width, pressed):
 
 
 # ---------------------------------------------------------------- background
-def sky():
+DAY = {'sky': ('4aa8e8', '63b9ee', '82caf3', 'a8dcf8'), 'hills': ('5c9a62', '4d8757'),
+       'road': ('63666f', '5f626b'), 'line': 'f4f4f4', 'curb': ('e8e8e8', 'd93a34'), 'grass': ('5bbf3e', '52ad37')}
+NIGHT = {'sky': ('0b1030', '121942', '1a2354', '263066'), 'hills': ('1d3a37', '17302f'),
+         'road': ('34363f', '30323b'), 'line': 'b9bccb', 'curb': ('a9abbb', '7e2a33'), 'grass': ('1e4a2c', '1a4127')}
+
+
+def sky(colors=DAY):
     c = Canvas(W, HORIZON)
-    for y0, y1, col in ((0, 24, '4aa8e8'), (24, 48, '63b9ee'), (48, 72, '82caf3'), (72, 96, 'a8dcf8')):
-        c.rect(0, y0, W, y1 - y0, rgb(col))
-    for x, y in ((38, 40), (172, 30), (132, 62)):
-        c.rect(x + 6, y, 14, 4, WHITE)
-        c.rect(x, y + 4, 34, 6, WHITE)
-        c.rect(x + 2, y + 10, 30, 2, rgb('d9effc'))
-    c.poly([(0, 78), (31, 68), (63, 84), (96, 76), (120, 96), (0, 96)], rgb('5c9a62'))
-    c.poly([(110, 96), (150, 74), (183, 86), (214, 66), (240, 74), (240, 96)], rgb('4d8757'))
+    for i, col in enumerate(colors['sky']):
+        c.rect(0, i * 24, W, 24, rgb(col))
+    if colors is DAY:
+        for x, y in ((38, 40), (172, 30), (132, 62)):
+            c.rect(x + 6, y, 14, 4, WHITE)
+            c.rect(x, y + 4, 34, 6, WHITE)
+            c.rect(x + 2, y + 10, 30, 2, rgb('d9effc'))
+    else:
+        stars = ((12, 34), (31, 9), (47, 52), (58, 21), (74, 40), (89, 6), (97, 58), (108, 27), (121, 47),
+                 (134, 12), (146, 36), (155, 60), (163, 8), (171, 50), (209, 18), (217, 55), (226, 33), (233, 7),
+                 (22, 57), (66, 63), (114, 4), (203, 62))
+        for i, (x, y) in enumerate(stars):
+            size = 2 if i % 5 == 0 else 1
+            c.rect(x, y, size, size, rgb('fdf6c8' if i % 3 else 'ffffff'))
+        for y in range(30, 58):                         # crescent moon
+            for x in range(178, 206):
+                if (x - 192) ** 2 + (y - 44) ** 2 <= 121 and (x - 197) ** 2 + (y - 40) ** 2 > 100:
+                    c.put(x, y, rgb('ffe9a0'))
+    c.poly([(0, 78), (31, 68), (63, 84), (96, 76), (120, 96), (0, 96)], rgb(colors['hills'][0]))
+    c.poly([(110, 96), (150, 74), (183, 86), (214, 66), (240, 74), (240, 96)], rgb(colors['hills'][1]))
     return c
 
 
-def ground(frame, frames=6):
+def ground(frame, colors=DAY, frames=6):
     """Grass, road, curbs and lane dashes. Successive frames move the stripes toward the viewer."""
     period = 60
     c = Canvas(W, H - HORIZON)
@@ -269,16 +287,17 @@ def ground(frame, frames=6):
         hw = half_width(y + 0.5)
         curb = max(1.0, hw * 0.09)
         line = max(0.5, hw * 0.014)
+        shade = 0 if on else 1
         for x in range(W):
             dx = abs(x + 0.5 - CENTER)
             if dx < hw:
-                col = '63666f' if on else '5f626b'
+                col = colors['road'][shade]
                 if on and abs(dx - hw / 3) <= line:
-                    col = 'f4f4f4'
+                    col = colors['line']
             elif dx < hw + curb:
-                col = 'e8e8e8' if on else 'd93a34'
+                col = colors['curb'][shade]
             else:
-                col = '5bbf3e' if on else '52ad37'
+                col = colors['grass'][shade]
             c.p[y - HORIZON][x] = rgb(col)
     return c
 
@@ -291,13 +310,14 @@ FRAMES = 6
 
 
 def build():
-    out = {'sky': (sky(), True), 'car': (car(), False), 'gameover': (game_over(), True),
+    out = {'sky': (sky(), True), 'sky_night': (sky(NIGHT), True), 'car': (car(), False), 'gameover': (game_over(), True),
            'hud_score': (hud(92, 'SCORE', 5), True), 'hud_speed': (hud(74, 'KM/H', 37), True)}
     for label, width in (('START', 120), ('RESTART', 140)):
         out['button_%s' % label.lower()] = (button(label, width, False), True)
         out['button_%s_pressed' % label.lower()] = (button(label, width, True), True)
     for f in range(FRAMES):
         out['ground_%d' % f] = (ground(f), True)
+        out['ground_night_%d' % f] = (ground(f, NIGHT), True)
     for name, make in (('rock', rock), ('bollard', bollard), ('item', star)):
         master = make()
         for i, s in enumerate(SCALES):

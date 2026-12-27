@@ -10,8 +10,15 @@ using namespace Projection;
 
 namespace
 {
-const BitmapId GROUND[GROUND_FRAMES] = {BITMAP_GROUND_0_ID, BITMAP_GROUND_1_ID, BITMAP_GROUND_2_ID,
-                                        BITMAP_GROUND_3_ID, BITMAP_GROUND_4_ID, BITMAP_GROUND_5_ID};
+const BitmapId SKY[2] = {BITMAP_SKY_ID, BITMAP_SKY_NIGHT_ID}; // [night]
+const BitmapId GROUND[2][GROUND_FRAMES] = {
+    {BITMAP_GROUND_0_ID, BITMAP_GROUND_1_ID, BITMAP_GROUND_2_ID, BITMAP_GROUND_3_ID, BITMAP_GROUND_4_ID,
+     BITMAP_GROUND_5_ID},
+    {BITMAP_GROUND_NIGHT_0_ID, BITMAP_GROUND_NIGHT_1_ID, BITMAP_GROUND_NIGHT_2_ID, BITMAP_GROUND_NIGHT_3_ID,
+     BITMAP_GROUND_NIGHT_4_ID, BITMAP_GROUND_NIGHT_5_ID}};
+constexpr uint8_t NIGHT_FLOWER_ALPHA = 110;
+/* Change of the night amount per status update (50 per second): a full fade takes about 1.7 s. */
+constexpr int FADE_STEP = 3;
 
 #define LEVELS(name)                                                                                        \
     {BITMAP_##name##_0_ID, BITMAP_##name##_1_ID, BITMAP_##name##_2_ID, BITMAP_##name##_3_ID,                \
@@ -70,7 +77,7 @@ void hide(Image& image)
 }
 } // namespace
 
-Screen1View::Screen1View() : buttonCallback(this, &Screen1View::buttonClicked), carCenter(CENTER_X)
+Screen1View::Screen1View() : buttonCallback(this, &Screen1View::buttonClicked), carCenter(CENTER_X), nightAmount(0)
 {
 }
 
@@ -79,12 +86,20 @@ void Screen1View::setupScreen()
     Screen1ViewBase::setupScreen();
 
     /* Widgets are drawn in the order they are added. */
-    sky.setBitmap(Bitmap(BITMAP_SKY_ID));
+    sky.setBitmap(Bitmap(SKY[0]));
     sky.setXY(0, 0);
     add(sky);
-    ground.setBitmap(Bitmap(GROUND[0]));
+    skyNight.setBitmap(Bitmap(SKY[1]));
+    skyNight.setXY(0, 0);
+    skyNight.setVisible(false);
+    add(skyNight);
+    ground.setBitmap(Bitmap(GROUND[0][0]));
     ground.setXY(0, HORIZON);
     add(ground);
+    groundNight.setBitmap(Bitmap(GROUND[1][0]));
+    groundNight.setXY(0, HORIZON);
+    groundNight.setVisible(false);
+    add(groundNight);
 
     for (int i = 0; i < FLOWERS; ++i)
     {
@@ -148,6 +163,7 @@ void Screen1View::tearDownScreen()
 
 void Screen1View::showStatus(const GameStatus& status)
 {
+    showLight(status.light);
     showGround(status.distance);
     showFlowers(status.distance);
     showObstacles(status);
@@ -193,13 +209,48 @@ void Screen1View::showButton(touchgfx::Button& button, bool show)
     }
 }
 
+/* Cross-fades the background towards day or night; obstacles and car stay bright.
+ * Only during a fade are both layers drawn. */
+void Screen1View::showLight(LightState light)
+{
+    const int target = light == LightState::Night ? 255 : 0;
+    if (nightAmount == target)
+    {
+        return;
+    }
+    int next = nightAmount + (target > nightAmount ? FADE_STEP : -FADE_STEP);
+    next = next < 0 ? 0 : (next > 255 ? 255 : next);
+    nightAmount = static_cast<uint8_t>(next);
+
+    sky.setVisible(nightAmount < 255);
+    ground.setVisible(nightAmount < 255);
+    skyNight.setVisible(nightAmount > 0);
+    groundNight.setVisible(nightAmount > 0);
+    skyNight.setAlpha(nightAmount);
+    groundNight.setAlpha(nightAmount);
+    /* Both layers cover the same area; invalidate() does nothing on a hidden widget. */
+    sky.invalidate();
+    skyNight.invalidate();
+    ground.invalidate();
+    groundNight.invalidate();
+
+    const int flowerAlpha = 255 - (255 - NIGHT_FLOWER_ALPHA) * nightAmount / 255;
+    for (Image& flower : flowers)
+    {
+        flower.setAlpha(static_cast<uint8_t>(flowerAlpha));
+        flower.invalidate();
+    }
+}
+
 void Screen1View::showGround(uint32_t distance)
 {
-    const BitmapId frame = GROUND[(distance / GROUND_STEP) % GROUND_FRAMES];
-    if (ground.getBitmap() != frame)
+    const int frame = (distance / GROUND_STEP) % GROUND_FRAMES;
+    if (ground.getBitmap() != GROUND[0][frame])
     {
-        ground.setBitmap(Bitmap(frame));
+        ground.setBitmap(Bitmap(GROUND[0][frame]));
+        groundNight.setBitmap(Bitmap(GROUND[1][frame]));
         ground.invalidate();
+        groundNight.invalidate();
     }
 }
 
