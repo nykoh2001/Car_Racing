@@ -1,0 +1,13 @@
+TouchGFX/build/
+STM32CubeIDE/Debug/
+STM32CubeIDE/Release/
+Middlewares/ST/touchgfx/lib/core/cortex_m0/
+Middlewares/ST/touchgfx/lib/core/cortex_m33/
+Middlewares/ST/touchgfx/lib/core/cortex_m55/
+Middlewares/ST/touchgfx/lib/core/cortex_m7/
+Middlewares/ST/touchgfx/lib/core/cortex_m4f/IAR*/
+Middlewares/ST/touchgfx/lib/core/cortex_m4f/Keil*/
+Middlewares/ST/touchgfx/lib/linux/
+Middlewares/ST/touchgfx/lib/macos/
+Middlewares/ST/touchgfx/lib/win/
+Middlewares/ST/touchgfx_backup*/
