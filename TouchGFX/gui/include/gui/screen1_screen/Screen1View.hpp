@@ -4,6 +4,7 @@
 #include <gui_generated/screen1_screen/Screen1ViewBase.hpp>
 #include <gui/screen1_screen/Screen1Presenter.hpp>
 #include <touchgfx/Bitmap.hpp>
+#include <touchgfx/widgets/Button.hpp>
 #include <touchgfx/widgets/Image.hpp>
 
 /* The single game screen: sky, scrolling road, flowers, obstacles, car and HUD. */
@@ -22,6 +23,9 @@ private:
     static const int SCORE_DIGITS = 4;
     static const int SPEED_DIGITS = 3;
 
+    void buttonClicked(const touchgfx::AbstractButton& button);
+    void showButton(touchgfx::Button& button, bool show);
+
     void showGround(uint32_t distance);
     void showFlowers(uint32_t distance);
     void showObstacles(const GameStatus& status);
@@ -38,6 +42,9 @@ private:
     touchgfx::Image scoreDigits[SCORE_DIGITS];
     touchgfx::Image speedDigits[SPEED_DIGITS];
     touchgfx::Image gameOver;
+    touchgfx::Button startButton;
+    touchgfx::Button restartButton;
+    touchgfx::Callback<Screen1View, const touchgfx::AbstractButton&> buttonCallback;
     int16_t carCenter;
 };
 

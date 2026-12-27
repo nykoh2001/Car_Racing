@@ -430,6 +430,26 @@
 			<locationURI>PARENT-1-PROJECT_LOC/TouchGFX/generated/images/src/image_bollard_7.cpp</locationURI>
 		</link>
 		<link>
+			<name>Application/User/generated/image_button_restart.cpp</name>
+			<type>1</type>
+			<locationURI>PARENT-1-PROJECT_LOC/TouchGFX/generated/images/src/image_button_restart.cpp</locationURI>
+		</link>
+		<link>
+			<name>Application/User/generated/image_button_restart_pressed.cpp</name>
+			<type>1</type>
+			<locationURI>PARENT-1-PROJECT_LOC/TouchGFX/generated/images/src/image_button_restart_pressed.cpp</locationURI>
+		</link>
+		<link>
+			<name>Application/User/generated/image_button_start.cpp</name>
+			<type>1</type>
+			<locationURI>PARENT-1-PROJECT_LOC/TouchGFX/generated/images/src/image_button_start.cpp</locationURI>
+		</link>
+		<link>
+			<name>Application/User/generated/image_button_start_pressed.cpp</name>
+			<type>1</type>
+			<locationURI>PARENT-1-PROJECT_LOC/TouchGFX/generated/images/src/image_button_start_pressed.cpp</locationURI>
+		</link>
+		<link>
 			<name>Application/User/generated/image_car.cpp</name>
 			<type>1</type>
 			<locationURI>PARENT-1-PROJECT_LOC/TouchGFX/generated/images/src/image_car.cpp</locationURI>

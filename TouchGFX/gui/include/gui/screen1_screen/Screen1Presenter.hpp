@@ -29,6 +29,9 @@ public:
 
     virtual void statusChanged(const GameStatus& status);
 
+    void startPressed();
+    void restartPressed();
+
 private:
     Screen1Presenter();
 

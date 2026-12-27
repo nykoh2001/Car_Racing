@@ -15,10 +15,25 @@
 
 #ifndef SIMULATOR
 #include "app.hpp"
+#include "game/commands.hpp"
+#include "util/uart_log.hpp"
+
+namespace
+{
+void send(const ICommand& command, uint32_t& drops)
+{
+    const ICommand* pointer = &command;
+    if (appQueues().command == 0 || xQueueSend(appQueues().command, &pointer, 0) != pdTRUE)
+    {
+        ++drops;
+        uartLog("command queue drops (GUI)=%lu\r\n", static_cast<unsigned long>(drops));
+    }
+}
+} // namespace
 #endif
 
 Model::Model()
-    : modelListener(0)
+    : modelListener(0), commandDrops(0)
 {
 }
 
@@ -31,5 +46,19 @@ void Model::tick()
     {
         modelListener->statusChanged(status);
     }
+#endif
+}
+
+void Model::startGame()
+{
+#ifndef SIMULATOR
+    send(startCommand, commandDrops);
+#endif
+}
+
+void Model::restartGame()
+{
+#ifndef SIMULATOR
+    send(restartCommand, commandDrops);
 #endif
 }

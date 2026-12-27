@@ -70,7 +70,7 @@ void hide(Image& image)
 }
 } // namespace
 
-Screen1View::Screen1View() : carCenter(CENTER_X)
+Screen1View::Screen1View() : buttonCallback(this, &Screen1View::buttonClicked), carCenter(CENTER_X)
 {
 }
 
@@ -122,9 +122,19 @@ void Screen1View::setupScreen()
     }
 
     gameOver.setBitmap(Bitmap(BITMAP_GAMEOVER_ID));
-    gameOver.setXY(36, 130);
+    gameOver.setXY(36, 120);
     gameOver.setVisible(false);
     add(gameOver);
+
+    startButton.setBitmaps(Bitmap(BITMAP_BUTTON_START_ID), Bitmap(BITMAP_BUTTON_START_PRESSED_ID));
+    startButton.setXY(60, 140);
+    startButton.setAction(buttonCallback);
+    add(startButton);
+    restartButton.setBitmaps(Bitmap(BITMAP_BUTTON_RESTART_ID), Bitmap(BITMAP_BUTTON_RESTART_PRESSED_ID));
+    restartButton.setXY(50, 170);
+    restartButton.setAction(buttonCallback);
+    restartButton.setVisible(false);
+    add(restartButton);
 
     showFlowers(0);
     showNumber(scoreDigits, SCORE_DIGITS, 0, WHITE_DIGITS);
@@ -142,6 +152,8 @@ void Screen1View::showStatus(const GameStatus& status)
     showFlowers(status.distance);
     showObstacles(status);
     showCar(status.playerLane);
+    showButton(startButton, status.state == GameState::Ready);
+    showButton(restartButton, status.state == GameState::Over);
     showNumber(scoreDigits, SCORE_DIGITS, status.score, WHITE_DIGITS);
     showNumber(speedDigits, SPEED_DIGITS,
                status.state == GameState::Running ? status.speed * SPEED_TO_KMH : 0, YELLOW_DIGITS);
@@ -157,6 +169,27 @@ void Screen1View::showStatus(const GameStatus& status)
     else
     {
         hide(gameOver);
+    }
+}
+
+void Screen1View::buttonClicked(const touchgfx::AbstractButton& button)
+{
+    if (&button == &startButton)
+    {
+        presenter->startPressed();
+    }
+    else if (&button == &restartButton)
+    {
+        presenter->restartPressed();
+    }
+}
+
+void Screen1View::showButton(touchgfx::Button& button, bool show)
+{
+    if (button.isVisible() != show)
+    {
+        button.setVisible(show);
+        button.invalidate();
     }
 }
 

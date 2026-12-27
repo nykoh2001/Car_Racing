@@ -206,7 +206,7 @@ FONT = {
     '8': '111101111101111', '9': '111101111001111', 'A': '010101111101101', 'C': '111100100100111',
     'E': '111100111100111', 'G': '111100101101111', 'H': '101101111101101', 'K': '101101110101101',
     'M': '101111111101101', 'O': '111101101101111', 'R': '110101110101101', 'S': '111100111001111',
-    'V': '101101101101010', '/': '001001010100100', ' ': '000000000000000',
+    'T': '111010010010010', 'V': '101101101101010', '/': '001001010100100', ' ': '000000000000000',
 }
 
 
@@ -234,6 +234,15 @@ def hud(width, label=None, label_x=0):
 def game_over():
     c = Canvas(168, 36, INK)
     text(c, 14, 8, 'GAME OVER', WHITE, 4)
+    return c
+
+
+def button(label, width, pressed):
+    c = Canvas(width, 40, INK)
+    c.rect(2, 2, width - 4, 36, rgb('c99100' if pressed else 'ffd21f'))
+    if not pressed:
+        c.rect(2, 2, width - 4, 3, rgb('fff3a0'))
+    text(c, (width - (len(label) * 16 - 4)) // 2, 10, label, INK, 4)
     return c
 
 
@@ -284,6 +293,9 @@ FRAMES = 6
 def build():
     out = {'sky': (sky(), True), 'car': (car(), False), 'gameover': (game_over(), True),
            'hud_score': (hud(92, 'SCORE', 5), True), 'hud_speed': (hud(74, 'KM/H', 37), True)}
+    for label, width in (('START', 120), ('RESTART', 140)):
+        out['button_%s' % label.lower()] = (button(label, width, False), True)
+        out['button_%s_pressed' % label.lower()] = (button(label, width, True), True)
     for f in range(FRAMES):
         out['ground_%d' % f] = (ground(f), True)
     for name, make in (('rock', rock), ('bollard', bollard), ('item', star)):

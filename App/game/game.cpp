@@ -5,16 +5,35 @@ using namespace Layout;
 namespace
 {
 constexpr int START_SPEED = 5;
+constexpr int MAX_SPEED = 8;
+constexpr uint32_t SPEED_UP_TICKS = 500; // 10 s
 /* Distance between rows. Leaves about 0.5 s at START_SPEED to change lanes. */
 constexpr int SPAWN_DISTANCE = 170;
 } // namespace
 
+Game::Game()
+{
+    current.playerLane = 1;
+}
+
 void Game::start()
 {
-    if (current.state == GameState::Running)
+    if (current.state == GameState::Ready)
     {
-        return;
+        newGame();
     }
+}
+
+void Game::restart()
+{
+    if (current.state == GameState::Over)
+    {
+        newGame();
+    }
+}
+
+void Game::newGame()
+{
     current.state = GameState::Running;
     current.playerLane = 1;
     for (Obstacle& obstacle : current.obstacles)
@@ -22,17 +41,16 @@ void Game::start()
         obstacle.active = false;
     }
     speed = START_SPEED;
-    distanceToSpawn = 0;
-    safeLane = 1;
-    current.distance = 0;
     current.speed = static_cast<uint8_t>(speed);
-}
-
-void Game::restart()
-{
-    if (current.state == GameState::Over)
+    current.distance = 0;
+    distanceToSpawn = 0;
+    runningTicks = 0;
+    safeLane = 1;
+    /* The moment the button is pressed varies the layout. xorshift must not start at 0. */
+    randomState ^= current.tick;
+    if (randomState == 0)
     {
-        start();
+        randomState = 1;
     }
 }
 
@@ -64,6 +82,13 @@ void Game::update()
     if (current.state != GameState::Running)
     {
         return;
+    }
+
+    /* Speed goes up by moving further per tick; the tick period stays 20 ms. */
+    if (++runningTicks % SPEED_UP_TICKS == 0 && speed < MAX_SPEED)
+    {
+        ++speed;
+        current.speed = static_cast<uint8_t>(speed);
     }
 
     for (Obstacle& obstacle : current.obstacles)

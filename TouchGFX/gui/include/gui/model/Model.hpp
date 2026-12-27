@@ -13,6 +13,8 @@
 #ifndef MODEL_HPP
 #define MODEL_HPP
 
+#include <stdint.h>
+
 class ModelListener;
 
 /**
@@ -48,11 +50,18 @@ public:
      */
     void tick();
 
+    /* Button presses, forwarded to GameTask through the command queue. */
+    void startGame();
+    void restartGame();
+
 protected:
     /**
      * Pointer to the currently active presenter.
      */
     ModelListener* modelListener;
+
+private:
+    uint32_t commandDrops;
 };
 
 #endif /* MODEL_HPP */

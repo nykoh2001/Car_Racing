@@ -21,3 +21,13 @@ void Screen1Presenter::statusChanged(const GameStatus& status)
 {
     view.showStatus(status);
 }
+
+void Screen1Presenter::startPressed()
+{
+    model->startGame();
+}
+
+void Screen1Presenter::restartPressed()
+{
+    model->restartGame();
+}
