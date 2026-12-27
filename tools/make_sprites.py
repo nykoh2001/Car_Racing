@@ -112,10 +112,10 @@ INK, WHITE, SHADOW = rgb('17151c'), rgb('ffffff'), (0, 0, 0, 90)
 # ---------------------------------------------------------------- sprites
 
 
-def car():
+def car(paint=('e3262f', '9c1622', 'ff6a63')):
     """Rear view, 76x71. Coordinates are taken from the reference picture (x-82, y-237)."""
     c = Canvas(76, 71)
-    red, dark, light = rgb('e3262f'), rgb('9c1622'), rgb('ff6a63')
+    red, dark, light = (rgb(v) for v in paint)
     c.ellipse(38, 63, 38, 8, SHADOW)
     for x in (11, 57):                                  # front tires
         c.rect(x, 9, 8, 13, INK)
@@ -204,7 +204,7 @@ FONT = {
     '0': '111101101101111', '1': '010110010010111', '2': '111001111100111', '3': '111001111001111',
     '4': '101101111001001', '5': '111100111001111', '6': '111100111101111', '7': '111001001001001',
     '8': '111101111101111', '9': '111101111001111', 'A': '010101111101101', 'C': '111100100100111',
-    'E': '111100111100111', 'G': '111100101101111', 'H': '101101111101101', 'K': '101101110101101',
+    'E': '111100111100111', 'I': '111010010010111', 'X': '101101010101101', 'G': '111100101101111', 'H': '101101111101101', 'K': '101101110101101',
     'M': '101111111101101', 'O': '111101101101111', 'R': '110101110101101', 'S': '111100111001111',
     'T': '111010010010010', 'V': '101101101101010', '/': '001001010100100', ' ': '000000000000000',
 }
@@ -310,8 +310,13 @@ FRAMES = 6
 
 
 def build():
-    out = {'sky': (sky(), True), 'sky_night': (sky(NIGHT), True), 'car': (car(), False), 'gameover': (game_over(), True),
+    out = {'sky': (sky(), True), 'sky_night': (sky(NIGHT), True), 'car': (car(), False), 'car_bonus': (car(('ffd21f', 'b57f00', 'fff3a0')), False), 'gameover': (game_over(), True),
            'hud_score': (hud(92, 'SCORE', 5), True), 'hud_speed': (hud(74, 'KM/H', 37), True)}
+    for name, label, width, color in (('star', 'STAR', 62, 'ffd21f'), ('miss', 'MISS', 62, 'ff6a63'),
+                                      ('bonus', 'X2', 40, 'ffd21f')):
+        panel = Canvas(width, 18, INK)
+        text(panel, 5, 4, label, rgb(color))
+        out['hud_' + name] = (panel, True)
     for label, width in (('START', 120), ('RESTART', 140)):
         out['button_%s' % label.lower()] = (button(label, width, False), True)
         out['button_%s_pressed' % label.lower()] = (button(label, width, True), True)

@@ -5,7 +5,7 @@
 
 /* Plain data passed by value through the queues. Fields are added in later steps. */
 
-class ICommand; // step 3
+class ICommand; // game/commands.hpp
 
 /* Road coordinates used by the game logic. They are depths along the road, not screen pixels;
  * the view projects them (see gui/screen1_screen/Projection.hpp). */
@@ -17,6 +17,7 @@ constexpr int PLAYER_HEIGHT = 30; // depth of the player car
 constexpr int OBSTACLE_SIZE = 20; // depth of an obstacle
 constexpr int DESPAWN_Y = 300;    // obstacle is off the screen beyond this
 constexpr int MAX_OBSTACLES = 8;
+constexpr int MAX_ITEMS = 4;
 } // namespace Layout
 
 struct InputEvent
@@ -39,7 +40,11 @@ struct GameEvent
 {
     enum class Type : uint8_t
     {
-        GameStarted
+        GameStarted,
+        ItemCollected,
+        ItemMissed,
+        ComboStarted,
+        GameOver
     };
     Type type;
     uint32_t tick;
@@ -61,16 +66,22 @@ struct Obstacle
     bool active;
 };
 
+using Item = Obstacle; // a star on the road; 'kind' is unused
+
 struct GameStatus
 {
     uint32_t tick;
     uint32_t distance; // road travelled in this game, drives the scrolling
-    uint32_t score;    // stays 0 until items are added in step 5
+    uint32_t score;
+    uint16_t collected;  // items of this game, counted separately
+    uint16_t missed;
+    uint16_t bonusTicks; // double score while above 0
     uint8_t speed;     // road units per tick
     GameState state;
     LightState light;
     uint8_t playerLane;
     Obstacle obstacles[Layout::MAX_OBSTACLES];
+    Item items[Layout::MAX_ITEMS];
 };
 
 struct BlackboxData

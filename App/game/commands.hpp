@@ -32,7 +32,17 @@ public:
     }
 };
 
+class ComboCommand : public ICommand
+{
+public:
+    void execute(Game& game) const override
+    {
+        game.applyComboBonus();
+    }
+};
+
 static const StartCommand startCommand{};
 static const RestartCommand restartCommand{};
+static const ComboCommand comboCommand{};
 
 #endif

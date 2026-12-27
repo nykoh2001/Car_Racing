@@ -25,6 +25,8 @@ constexpr int FADE_STEP = 3;
      BITMAP_##name##_4_ID, BITMAP_##name##_5_ID, BITMAP_##name##_6_ID, BITMAP_##name##_7_ID}
 const BitmapId OBSTACLE[2][SCALE_LEVELS] = {LEVELS(ROCK), LEVELS(BOLLARD)};
 #undef LEVELS
+const BitmapId ITEM[SCALE_LEVELS] = {BITMAP_ITEM_0_ID, BITMAP_ITEM_1_ID, BITMAP_ITEM_2_ID, BITMAP_ITEM_3_ID,
+                                     BITMAP_ITEM_4_ID, BITMAP_ITEM_5_ID, BITMAP_ITEM_6_ID, BITMAP_ITEM_7_ID};
 
 const BitmapId FLOWER[3][FLOWER_LEVELS] = {
     {BITMAP_FLOWER_0_0_ID, BITMAP_FLOWER_0_1_ID, BITMAP_FLOWER_0_2_ID, BITMAP_FLOWER_0_3_ID},
@@ -106,10 +108,10 @@ void Screen1View::setupScreen()
         flowers[i].setVisible(false);
         add(flowers[i]);
     }
-    for (int i = 0; i < MAX_OBSTACLES; ++i)
+    for (int i = 0; i < ROAD_OBJECTS; ++i)
     {
-        obstacles[i].setVisible(false);
-        add(obstacles[i]);
+        roadObjects[i].setVisible(false);
+        add(roadObjects[i]);
     }
 
     car.setBitmap(Bitmap(BITMAP_CAR_ID));
@@ -125,7 +127,7 @@ void Screen1View::setupScreen()
 
     for (int i = 0; i < SCORE_DIGITS; ++i)
     {
-        scoreDigits[i].setXY(59 + i * 8, 10);
+        scoreDigits[i].setXY(51 + i * 8, 10);
         scoreDigits[i].setVisible(false);
         add(scoreDigits[i]);
     }
@@ -135,6 +137,29 @@ void Screen1View::setupScreen()
         speedDigits[i].setVisible(false);
         add(speedDigits[i]);
     }
+
+    starPanel.setBitmap(Bitmap(BITMAP_HUD_STAR_ID));
+    starPanel.setXY(6, 28);
+    add(starPanel);
+    missPanel.setBitmap(Bitmap(BITMAP_HUD_MISS_ID));
+    missPanel.setXY(72, 28);
+    add(missPanel);
+    bonusPanel.setBitmap(Bitmap(BITMAP_HUD_BONUS_ID));
+    bonusPanel.setXY(194, 28);
+    bonusPanel.setVisible(false);
+    add(bonusPanel);
+    for (int i = 0; i < COUNT_DIGITS; ++i)
+    {
+        starDigits[i].setXY(43 + i * 6, 32);
+        starDigits[i].setVisible(false);
+        add(starDigits[i]);
+        missDigits[i].setXY(109 + i * 6, 32);
+        missDigits[i].setVisible(false);
+        add(missDigits[i]);
+    }
+    bonusDigit.setXY(220, 32);
+    bonusDigit.setVisible(false);
+    add(bonusDigit);
 
     gameOver.setBitmap(Bitmap(BITMAP_GAMEOVER_ID));
     gameOver.setXY(36, 120);
@@ -154,6 +179,8 @@ void Screen1View::setupScreen()
     showFlowers(0);
     showNumber(scoreDigits, SCORE_DIGITS, 0, WHITE_DIGITS);
     showNumber(speedDigits, SPEED_DIGITS, 0, YELLOW_DIGITS);
+    showNumber(starDigits, COUNT_DIGITS, 0, WHITE_DIGITS);
+    showNumber(missDigits, COUNT_DIGITS, 0, WHITE_DIGITS);
 }
 
 void Screen1View::tearDownScreen()
@@ -166,8 +193,9 @@ void Screen1View::showStatus(const GameStatus& status)
     showLight(status.light);
     showGround(status.distance);
     showFlowers(status.distance);
-    showObstacles(status);
-    showCar(status.playerLane);
+    showRoadObjects(status);
+    showCar(status.playerLane, status.bonusTicks > 0);
+    showCounters(status);
     showButton(startButton, status.state == GameState::Ready);
     showButton(restartButton, status.state == GameState::Over);
     showNumber(scoreDigits, SCORE_DIGITS, status.score, WHITE_DIGITS);
@@ -269,42 +297,62 @@ void Screen1View::showFlowers(uint32_t distance)
     }
 }
 
-void Screen1View::showObstacles(const GameStatus& status)
+void Screen1View::showRoadObjects(const GameStatus& status)
 {
-    /* Far obstacles go into the first widgets so that nearer ones are drawn over them. */
-    const Obstacle* sorted[MAX_OBSTACLES];
-    int count = 0;
-    for (const Obstacle& obstacle : status.obstacles)
+    /* Far objects go into the first widgets so that nearer ones are drawn over them. */
+    struct Entry
     {
-        if (!obstacle.active)
+        const Obstacle* object;
+        const BitmapId* levels;
+    };
+    Entry sorted[ROAD_OBJECTS];
+    int count = 0;
+    auto insert = [&](const Obstacle& object, const BitmapId* levels) {
+        if (!object.active)
         {
-            continue;
+            return;
         }
         int i = count++;
-        while (i > 0 && sorted[i - 1]->y > obstacle.y)
+        while (i > 0 && sorted[i - 1].object->y > object.y)
         {
             sorted[i] = sorted[i - 1];
             --i;
         }
-        sorted[i] = &obstacle;
+        sorted[i] = {&object, levels};
+    };
+    for (const Obstacle& obstacle : status.obstacles)
+    {
+        insert(obstacle, OBSTACLE[obstacle.kind & 1]);
+    }
+    for (const Item& item : status.items)
+    {
+        insert(item, ITEM);
     }
 
-    for (int i = 0; i < MAX_OBSTACLES; ++i)
+    for (int i = 0; i < ROAD_OBJECTS; ++i)
     {
         if (i >= count)
         {
-            hide(obstacles[i]);
+            hide(roadObjects[i]);
             continue;
         }
-        const Obstacle& obstacle = *sorted[i];
-        const float y = screenY(static_cast<float>(obstacle.y + OBSTACLE_SIZE));
-        place(obstacles[i], OBSTACLE[obstacle.kind & 1][scaleLevel(scaleAt(y))], laneCenter(obstacle.lane, y),
+        const Obstacle& object = *sorted[i].object;
+        const float y = screenY(static_cast<float>(object.y + OBSTACLE_SIZE));
+        place(roadObjects[i], sorted[i].levels[scaleLevel(scaleAt(y))], laneCenter(object.lane, y),
               static_cast<int>(y));
     }
 }
 
-void Screen1View::showCar(uint8_t lane)
+/* The car changes color while the combo bonus runs. */
+void Screen1View::showCar(uint8_t lane, bool bonus)
 {
+    const BitmapId id = bonus ? BITMAP_CAR_BONUS_ID : BITMAP_CAR_ID;
+    if (car.getBitmap() != id)
+    {
+        car.setBitmap(Bitmap(id));
+        car.invalidate();
+    }
+
     const int target = laneCenter(lane, 290.0f);
     int next = target;
     if (target > carCenter + CAR_STEP)
@@ -319,6 +367,27 @@ void Screen1View::showCar(uint8_t lane)
     {
         carCenter = static_cast<int16_t>(next);
         car.moveTo(carCenter - car.getWidth() / 2, CAR_TOP); // redraws both places
+    }
+}
+
+void Screen1View::showCounters(const GameStatus& status)
+{
+    showNumber(starDigits, COUNT_DIGITS, status.collected, WHITE_DIGITS);
+    showNumber(missDigits, COUNT_DIGITS, status.missed, WHITE_DIGITS);
+
+    if (status.bonusTicks > 0)
+    {
+        if (!bonusPanel.isVisible())
+        {
+            bonusPanel.setVisible(true);
+            bonusPanel.invalidate();
+        }
+        showNumber(&bonusDigit, 1, (status.bonusTicks + 49) / 50, YELLOW_DIGITS); // seconds left
+    }
+    else
+    {
+        hide(bonusDigit);
+        hide(bonusPanel);
     }
 }
 

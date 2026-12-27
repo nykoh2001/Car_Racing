@@ -455,6 +455,11 @@
 			<locationURI>PARENT-1-PROJECT_LOC/TouchGFX/generated/images/src/image_car.cpp</locationURI>
 		</link>
 		<link>
+			<name>Application/User/generated/image_car_bonus.cpp</name>
+			<type>1</type>
+			<locationURI>PARENT-1-PROJECT_LOC/TouchGFX/generated/images/src/image_car_bonus.cpp</locationURI>
+		</link>
+		<link>
 			<name>Application/User/generated/image_digit_white_0.cpp</name>
 			<type>1</type>
 			<locationURI>PARENT-1-PROJECT_LOC/TouchGFX/generated/images/src/image_digit_white_0.cpp</locationURI>
@@ -680,6 +685,16 @@
 			<locationURI>PARENT-1-PROJECT_LOC/TouchGFX/generated/images/src/image_ground_night_5.cpp</locationURI>
 		</link>
 		<link>
+			<name>Application/User/generated/image_hud_bonus.cpp</name>
+			<type>1</type>
+			<locationURI>PARENT-1-PROJECT_LOC/TouchGFX/generated/images/src/image_hud_bonus.cpp</locationURI>
+		</link>
+		<link>
+			<name>Application/User/generated/image_hud_miss.cpp</name>
+			<type>1</type>
+			<locationURI>PARENT-1-PROJECT_LOC/TouchGFX/generated/images/src/image_hud_miss.cpp</locationURI>
+		</link>
+		<link>
 			<name>Application/User/generated/image_hud_score.cpp</name>
 			<type>1</type>
 			<locationURI>PARENT-1-PROJECT_LOC/TouchGFX/generated/images/src/image_hud_score.cpp</locationURI>
@@ -688,6 +703,11 @@
 			<name>Application/User/generated/image_hud_speed.cpp</name>
 			<type>1</type>
 			<locationURI>PARENT-1-PROJECT_LOC/TouchGFX/generated/images/src/image_hud_speed.cpp</locationURI>
+		</link>
+		<link>
+			<name>Application/User/generated/image_hud_star.cpp</name>
+			<type>1</type>
+			<locationURI>PARENT-1-PROJECT_LOC/TouchGFX/generated/images/src/image_hud_star.cpp</locationURI>
 		</link>
 		<link>
 			<name>Application/User/generated/image_item_0.cpp</name>

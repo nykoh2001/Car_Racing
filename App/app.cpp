@@ -59,7 +59,8 @@ void App_Start(void)
 
     /* Function-local statics: static lifetime, constructed after the queues exist. */
     static InputTask inputTask(queues.input, queues.lightMailbox);
-    static GameTask gameTask(queues.input, queues.command, queues.lightMailbox, queues.statusMailbox);
+    static GameTask gameTask(queues.input, queues.command, queues.lightMailbox, queues.statusMailbox, queues.combo,
+                             queues.log);
     static ComboTask comboTask(queues.combo, queues.command);
     static LoggerTask loggerTask(queues.log, queues.blackboxMailbox);
 

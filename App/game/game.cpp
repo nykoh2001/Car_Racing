@@ -9,9 +9,13 @@ constexpr int MAX_SPEED = 8;
 constexpr uint32_t SPEED_UP_TICKS = 500; // 10 s
 /* Distance between rows. Leaves about 0.5 s at START_SPEED to change lanes. */
 constexpr int SPAWN_DISTANCE = 170;
+constexpr uint32_t ITEM_CHANCE = 3; // one gap between rows in three has an item
+constexpr uint32_t ITEM_SCORE = 100;
+constexpr uint16_t BONUS_TICKS = 250; // 5 s
+constexpr uint16_t COMBO_ITEMS = 3;
 } // namespace
 
-Game::Game()
+Game::Game(EventPublisher& publisher) : publisher(publisher)
 {
     current.playerLane = 1;
 }
@@ -46,6 +50,16 @@ void Game::newGame()
     distanceToSpawn = 0;
     runningTicks = 0;
     safeLane = 1;
+    itemPending = false;
+    for (Item& item : current.items)
+    {
+        item.active = false;
+    }
+    current.score = 0;
+    current.collected = 0;
+    current.missed = 0;
+    current.bonusTicks = 0;
+    publish(GameEvent::Type::GameStarted); // resets the consumers
     /* The moment the button is pressed varies the layout. xorshift must not start at 0. */
     randomState ^= current.tick;
     if (randomState == 0)
@@ -91,6 +105,39 @@ void Game::update()
         current.speed = static_cast<uint8_t>(speed);
     }
 
+    if (current.bonusTicks > 0)
+    {
+        --current.bonusTicks;
+    }
+
+    if (!moveObstacles())
+    {
+        current.state = GameState::Over;
+        current.bonusTicks = 0;
+        publish(GameEvent::Type::GameOver);
+        return;
+    }
+    moveItems();
+
+    current.distance += speed;
+    distanceToSpawn -= speed;
+    if (distanceToSpawn <= 0)
+    {
+        spawnRow();
+        distanceToSpawn += SPAWN_DISTANCE;
+        itemPending = random(ITEM_CHANCE) == 0;
+    }
+    else if (itemPending && distanceToSpawn <= SPAWN_DISTANCE / 2)
+    {
+        spawnItem();
+        itemPending = false;
+    }
+}
+
+/* Both tests use the whole area swept from the previous to the current position. */
+bool Game::moveObstacles()
+{
+    bool alive = true;
     for (Obstacle& obstacle : current.obstacles)
     {
         if (!obstacle.active)
@@ -100,24 +147,77 @@ void Game::update()
         const int previousTop = obstacle.y;
         obstacle.y = static_cast<int16_t>(obstacle.y + speed);
 
-        /* Test the whole area swept from the previous to the current position. */
         const int sweptBottom = obstacle.y + OBSTACLE_SIZE;
         if (obstacle.lane == current.playerLane && previousTop < PLAYER_Y + PLAYER_HEIGHT && sweptBottom > PLAYER_Y)
         {
-            current.state = GameState::Over;
+            alive = false;
         }
         if (obstacle.y >= DESPAWN_Y)
         {
             obstacle.active = false;
         }
     }
+    return alive;
+}
 
-    current.distance += speed;
-    distanceToSpawn -= speed;
-    if (current.state == GameState::Running && distanceToSpawn <= 0)
+void Game::moveItems()
+{
+    for (Item& item : current.items)
     {
-        spawnRow();
-        distanceToSpawn += SPAWN_DISTANCE;
+        if (!item.active)
+        {
+            continue;
+        }
+        const int previousTop = item.y;
+        item.y = static_cast<int16_t>(item.y + speed);
+
+        const int sweptBottom = item.y + OBSTACLE_SIZE;
+        if (item.lane == current.playerLane && previousTop < PLAYER_Y + PLAYER_HEIGHT && sweptBottom > PLAYER_Y)
+        {
+            item.active = false;
+            ++current.collected;
+            current.score += current.bonusTicks > 0 ? 2 * ITEM_SCORE : ITEM_SCORE;
+            publish(GameEvent::Type::ItemCollected);
+        }
+        else if (previousTop < PLAYER_Y + PLAYER_HEIGHT && item.y >= PLAYER_Y + PLAYER_HEIGHT)
+        {
+            ++current.missed; // passed the car; happens once per item
+            publish(GameEvent::Type::ItemMissed);
+        }
+        if (item.y >= DESPAWN_Y)
+        {
+            item.active = false;
+        }
+    }
+}
+
+/* Valid only during a game that has really collected a combo's worth of items, so a
+ * command left over from an earlier game has no effect on a new one. */
+void Game::applyComboBonus()
+{
+    if (current.state != GameState::Running || current.collected < COMBO_ITEMS)
+    {
+        return;
+    }
+    current.bonusTicks = BONUS_TICKS;
+    publish(GameEvent::Type::ComboStarted);
+}
+
+void Game::publish(GameEvent::Type type)
+{
+    publisher.publish(GameEvent{type, current.tick, 0});
+}
+
+/* The item goes into the free lane of the row before it, so it can always be reached. */
+void Game::spawnItem()
+{
+    for (Item& slot : current.items)
+    {
+        if (!slot.active)
+        {
+            slot = {static_cast<int16_t>(-OBSTACLE_SIZE), static_cast<uint8_t>(safeLane), 0, true};
+            break;
+        }
     }
 }
 

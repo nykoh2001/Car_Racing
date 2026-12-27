@@ -5,12 +5,11 @@
 
 void GameTask::run()
 {
+    uint32_t drops = 0;
     TickType_t wake = xTaskGetTickCount();
     for (;;)
     {
         vTaskDelayUntil(&wake, pdMS_TO_TICKS(20));
-
-        const GameState before = game.status().state;
 
         InputEvent input;
         while (xQueueReceive(inputQueue, &input, 0) == pdTRUE)
@@ -30,11 +29,11 @@ void GameTask::run()
 
         game.update();
 
-        const GameState state = game.status().state;
-        if (state != before)
+        if (publisher.comboDrops() + publisher.logDrops() != drops)
         {
-            uartLog("%s tick=%lu\r\n", state == GameState::Over ? "GAME OVER" : "GAME START",
-                    static_cast<unsigned long>(game.status().tick));
+            drops = publisher.comboDrops() + publisher.logDrops();
+            uartLog("event queue drops combo=%lu log=%lu\r\n", static_cast<unsigned long>(publisher.comboDrops()),
+                    static_cast<unsigned long>(publisher.logDrops()));
         }
 
         xQueueOverwrite(statusMailbox, &game.status());

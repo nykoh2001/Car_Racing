@@ -20,7 +20,9 @@ public:
 
 private:
     static const int FLOWERS = 18;
-    static const int SCORE_DIGITS = 4;
+    static const int SCORE_DIGITS = 5;
+    static const int COUNT_DIGITS = 3;
+    static const int ROAD_OBJECTS = Layout::MAX_OBSTACLES + Layout::MAX_ITEMS;
     static const int SPEED_DIGITS = 3;
 
     void buttonClicked(const touchgfx::AbstractButton& button);
@@ -29,8 +31,9 @@ private:
     void showLight(LightState light);
     void showGround(uint32_t distance);
     void showFlowers(uint32_t distance);
-    void showObstacles(const GameStatus& status);
-    void showCar(uint8_t lane);
+    void showRoadObjects(const GameStatus& status);
+    void showCar(uint8_t lane, bool bonus);
+    void showCounters(const GameStatus& status);
     void showNumber(touchgfx::Image* digits, int count, uint32_t value, const touchgfx::BitmapId* bitmaps);
 
     touchgfx::Image sky;
@@ -38,12 +41,18 @@ private:
     touchgfx::Image ground;
     touchgfx::Image groundNight;
     touchgfx::Image flowers[FLOWERS];
-    touchgfx::Image obstacles[Layout::MAX_OBSTACLES];
+    touchgfx::Image roadObjects[ROAD_OBJECTS]; // obstacles and items, far ones first
     touchgfx::Image car;
     touchgfx::Image scorePanel;
     touchgfx::Image speedPanel;
     touchgfx::Image scoreDigits[SCORE_DIGITS];
     touchgfx::Image speedDigits[SPEED_DIGITS];
+    touchgfx::Image starPanel;
+    touchgfx::Image missPanel;
+    touchgfx::Image bonusPanel; // shown with the remaining seconds while the bonus runs
+    touchgfx::Image starDigits[COUNT_DIGITS];
+    touchgfx::Image missDigits[COUNT_DIGITS];
+    touchgfx::Image bonusDigit;
     touchgfx::Image gameOver;
     touchgfx::Button startButton;
     touchgfx::Button restartButton;
