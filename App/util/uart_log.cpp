@@ -1,5 +1,6 @@
 #include "uart_log.hpp"
 
+#include "FreeRTOS.h"
 #include "stm32f4xx_hal.h"
 
 #include <stdarg.h>
@@ -90,9 +91,11 @@ void uartLog(const char* format, ...)
         length = sizeof(line) - 1;
     }
 
-    /* A short critical section instead of a mutex: copying takes a few microseconds. */
-    const uint32_t mask = __get_PRIMASK();
-    __disable_irq();
+    /* A short critical section instead of a mutex: copying takes a few microseconds.
+     * BASEPRI holds back priorities 5..15 (USART1 is 6) and leaves more urgent ones, such
+     * as the HAL tick, running. This form restores the old value, so it also works before
+     * the scheduler starts. */
+    const UBaseType_t mask = portSET_INTERRUPT_MASK_FROM_ISR();
     const uint32_t free = (tail + CAPACITY - head - 1) % CAPACITY;
     if (static_cast<uint32_t>(length) <= free)
     {
@@ -107,7 +110,7 @@ void uartLog(const char* format, ...)
     {
         ++drops;
     }
-    __set_PRIMASK(mask);
+    portCLEAR_INTERRUPT_MASK_FROM_ISR(mask);
 }
 
 uint32_t uartLogDrops()

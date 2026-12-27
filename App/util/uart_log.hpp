@@ -7,7 +7,8 @@
 bool uartLogInit();
 
 /* printf of up to 95 characters. Only copies into a buffer that the USART1 interrupt
- * sends, so a task never waits for the UART. A line that does not fit is dropped. */
+ * sends, so a task never waits for the UART. A line that does not fit is dropped.
+ * Not for interrupts with a priority of 0..4, which the critical section does not stop. */
 void uartLog(const char* format, ...) __attribute__((format(printf, 1, 2)));
 
 uint32_t uartLogDrops();
